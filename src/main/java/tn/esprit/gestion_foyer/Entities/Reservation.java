@@ -19,8 +19,8 @@ import java.util.Set;
 public class Reservation {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long IdReservation;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private String idReservation;
     private Date anneUniversite;
     private boolean estValide;
 

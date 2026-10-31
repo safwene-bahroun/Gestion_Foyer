@@ -1,6 +1,7 @@
 package tn.esprit.gestion_foyer.Entities;
 
 import jakarta.persistence.Entity;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -13,14 +14,15 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 import java.util.Set;
-
+import java.io.Serializable;
 @Entity
 @Setter
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
 @ToString
-public class Bloc {
+
+public class Bloc implements Serializable {
    @Id
    @GeneratedValue(strategy = GenerationType.IDENTITY)
    private Long idBloc;
@@ -30,6 +32,7 @@ public class Bloc {
    @ManyToOne(fetch = FetchType.EAGER)
    private Foyer foyer;
 
+   @JsonIgnore
    @OneToMany(mappedBy = "bloc", fetch = FetchType.EAGER, cascade = jakarta.persistence.CascadeType.ALL)
    private Set<Chambre> chambres;
 
