@@ -15,4 +15,7 @@ public interface IFoyerService {
     Optional<Foyer> update(Long id, Foyer foyer);
 
     boolean deleteById(Long id);
+    Foyer ajouterFoyerEtAffecterAUniversite(long idUniversite, Foyer foyer) ;
+
+
 }

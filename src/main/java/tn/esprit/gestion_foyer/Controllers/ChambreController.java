@@ -4,6 +4,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.gestion_foyer.Entities.Chambre;
+import tn.esprit.gestion_foyer.Entities.TypeChambre;
 import tn.esprit.gestion_foyer.Services.IChambreService;
 
 import java.util.List;
@@ -40,5 +41,12 @@ public class ChambreController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         return service.deleteById(id) ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
+    }
+
+    @GetMapping("/non-reservees/{nomUniversite}/{type}")
+    public List<Chambre> getChambresNonReserveParNomUniversiteEtTypeChambre(
+            @PathVariable String nomUniversite,
+            @PathVariable TypeChambre type) {
+        return service.getChambresNonReserveParNomUniversiteEtTypeChambre(nomUniversite, type);
     }
 }

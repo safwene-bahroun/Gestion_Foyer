@@ -80,4 +80,112 @@ class GestionFoyerApplicationTests {
                 .andExpect(jsonPath("$.idReservation").isString())
                 .andExpect(jsonPath("$.estValide").value(true));
     }
+
+    @Test
+    void foyerAndUniversityCrudPreservesTheirAssociation() throws Exception {
+        String foyerResponse = mockMvc.perform(post("/api/foyers")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "nomFoyer": "Foyer Ribat",
+                                  "capaciteFoyer": 200
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        String foyerId = com.jayway.jsonpath.JsonPath.read(foyerResponse, "$.idFoyer").toString();
+
+        String universiteResponse = mockMvc.perform(post("/api/universites")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "nomUniversite": "Ribat",
+                                  "adresse": "Tunis"
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        String universiteId = com.jayway.jsonpath.JsonPath.read(universiteResponse, "$.idUniversite").toString();
+
+        mockMvc.perform(put("/api/universites/affecter/" + foyerId + "/Ribat"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.foyer.idFoyer").value(Integer.parseInt(foyerId)));
+
+        mockMvc.perform(put("/api/universites/" + universiteId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "nomUniversite": "Ribat",
+                                  "adresse": "Ariana"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.adresse").value("Ariana"))
+                .andExpect(jsonPath("$.foyer.idFoyer").value(Integer.parseInt(foyerId)));
+
+        mockMvc.perform(put("/api/foyers/" + foyerId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "nomFoyer": "Foyer Ribat updated",
+                                  "capaciteFoyer": 250
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nomFoyer").value("Foyer Ribat updated"));
+
+        mockMvc.perform(delete("/api/universites/" + universiteId))
+                .andExpect(status().isNoContent());
+        mockMvc.perform(get("/api/foyers/" + foyerId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.capaciteFoyer").value(250));
+
+        String secondUniversiteResponse = mockMvc.perform(post("/api/universites")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "nomUniversite": "Campus",
+                                  "adresse": "Ariana"
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        String secondUniversiteId = com.jayway.jsonpath.JsonPath.read(
+                secondUniversiteResponse, "$.idUniversite").toString();
+
+        mockMvc.perform(put("/api/universites/affecter/" + foyerId + "/Campus"))
+                .andExpect(status().isOk());
+        mockMvc.perform(delete("/api/foyers/" + foyerId))
+                .andExpect(status().isNoContent());
+        mockMvc.perform(get("/api/universites/" + secondUniversiteId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.foyer").doesNotExist());
+    }
+
+    @Test
+    void assigningFoyerToUnknownUniversityReturnsNotFound() throws Exception {
+        String foyerResponse = mockMvc.perform(post("/api/foyers")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "nomFoyer": "Unassigned foyer",
+                                  "capaciteFoyer": 50
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        String foyerId = com.jayway.jsonpath.JsonPath.read(foyerResponse, "$.idFoyer").toString();
+
+        mockMvc.perform(put("/api/universites/affecter/" + foyerId + "/Unknown"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.detail").value("Universite introuvable avec le nom : Unknown"));
+    }
 }

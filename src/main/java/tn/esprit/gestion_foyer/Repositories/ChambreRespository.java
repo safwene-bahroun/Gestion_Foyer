@@ -5,5 +5,6 @@ public interface ChambreRespository {
     default String legacyName() {
         return "ChambreRespository";
     }
+
 }
 

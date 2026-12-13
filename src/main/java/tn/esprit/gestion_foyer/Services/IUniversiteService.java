@@ -15,4 +15,9 @@ public interface IUniversiteService {
     Optional<Universite> update(Long id, Universite universite);
 
     boolean deleteById(Long id);
+    Universite affecterFoyerAUniversite (long idFoyer, String nomUniversite) ;
+    Universite desaffecterFoyerAUniversite (long idUniversite) ;
+
+
+
 }

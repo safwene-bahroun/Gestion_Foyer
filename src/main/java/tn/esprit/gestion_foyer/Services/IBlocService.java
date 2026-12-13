@@ -15,4 +15,5 @@ public interface IBlocService {
     Optional<Bloc> update(Long id, Bloc bloc);
 
     boolean deleteById(Long id);
+    Bloc affecterChambresABloc(List<Long> numChambre, Long idBloc);
 }

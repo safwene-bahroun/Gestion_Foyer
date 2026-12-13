@@ -1,5 +1,7 @@
 package tn.esprit.gestion_foyer.Controllers;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -7,7 +9,7 @@ import tn.esprit.gestion_foyer.Entities.Bloc;
 import tn.esprit.gestion_foyer.Services.IBlocService;
 
 import java.util.List;
-
+@Tag(name="Gestion Bloc")
 @RestController
 @RequestMapping("/api/blocs")
 public class BlocController {
@@ -18,6 +20,7 @@ public class BlocController {
     }
 
     @GetMapping
+    @Operation(description ="récupérer toutes les blocs de la base de données")
     public List<Bloc> findAll() {
         return service.findAll();
     }
@@ -65,5 +68,17 @@ public class BlocController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         return service.deleteById(id) ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
+    }
+
+
+
+    @PostMapping("/affecte-chambre-a-bloc/{blocID}")
+    public ResponseEntity<Bloc> affecterChambresABloc(
+            @PathVariable("blocID") Long idBloc,
+            @RequestBody List<Long> numeroChambres) {
+
+        Bloc bloc = service.affecterChambresABloc(numeroChambres, idBloc);
+
+        return ResponseEntity.ok(bloc);
     }
 }

@@ -2,8 +2,12 @@ package tn.esprit.gestion_foyer.Services;
 
 import org.springframework.stereotype.Service;
 import tn.esprit.gestion_foyer.Entities.Chambre;
+import tn.esprit.gestion_foyer.Entities.TypeChambre;
 import tn.esprit.gestion_foyer.Repositories.ChambreRepository;
 
+import java.time.LocalDate;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -57,5 +61,22 @@ public class ChambreServiceImpl implements IChambreService {
 
         repository.deleteById(id);
         return true;
+    }
+
+    @Override
+    public List<Chambre> getChambresNonReserveParNomUniversiteEtTypeChambre(String nomUniversite, TypeChambre type) {
+        int currentYear = LocalDate.now().getYear();
+        Calendar cal = Calendar.getInstance();
+
+        cal.set(currentYear, Calendar.JANUARY, 1, 0, 0, 0);
+        cal.set(Calendar.MILLISECOND, 0);
+        Date dateDebut = cal.getTime();
+
+        cal.set(currentYear, Calendar.DECEMBER, 31, 23, 59, 59);
+        cal.set(Calendar.MILLISECOND, 999);
+        Date dateFin = cal.getTime();
+
+        return repository.findChambresNonReserveesParNomUniversiteEtTypeChambre(
+                nomUniversite, type, dateDebut, dateFin);
     }
 }

@@ -41,4 +41,11 @@ public class FoyerController {
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         return service.deleteById(id) ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
     }
+
+    @PostMapping("/add-foyer-to-universite/{idUniversite}")
+    public Foyer ajouterFoyerEtAffecterAUniversite(@PathVariable("idUniversite") long idUniversite, @RequestBody Foyer foyer) {
+
+        return service.ajouterFoyerEtAffecterAUniversite(idUniversite, foyer);
+
+    }
 }
